@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Undercover</title>
+<style>
+  :root{
+    /* Base */
+    --bg:#0B0914;
+    --surface:#161224;
+    --surface-hi:#1E1833;
+
+    /* Accents */
+    --action:#00F5D4;
+    --action-deep:#00C4AA;
+    --alert:#FF0055;
+
+    /* Rôles */
+    --civil:#3A86FF;
+    --undercover:#FFBE0B;
+    --mrwhite:#E2E8F0;
+
+    /* Texte */
+    --text:#F8FAFC;
+    --text-dim:#94A3B8;
+
+    --ink:#04120F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,245,212,0.07), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(255,0,85,0.05), transparent 60%),
+      var(--bg);
+    font-family:'Space Grotesk',sans-serif; color:var(--text);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .stage{width:100%; max-width:480px;}
+
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:2.5rem; text-align:center;
+    color:var(--text); letter-spacing:.22em; text-transform:uppercase;
+    margin:0 0 6px; padding-left:.22em;
+    text-shadow:0 0 24px rgba(0,245,212,0.45), 0 0 60px rgba(0,245,212,0.18);
+  }
+  .subtitle{
+    text-align:center; color:var(--text-dim); font-size:.72rem;
+    letter-spacing:.28em; text-transform:uppercase; margin-bottom:20px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid rgba(255,255,255,0.06); border-radius:18px;
+    padding:24px 20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(0,245,212,0.5),transparent);
+    pointer-events:none;
+  }
+
+  .screen{display:none;} .screen.active{display:block;} .center{text-align:center;}
+
+  .step-label{
+    font-size:.68rem; text-transform:uppercase; letter-spacing:.18em;
+    color:var(--action); margin-bottom:10px; font-weight:600;
+  }
+  p{line-height:1.55; color:var(--text-dim); font-size:.92rem; margin:0 0 14px;}
+
+  button{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1rem;
+    padding:15px 20px; border-radius:12px; border:none; cursor:pointer; width:100%;
+    transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+  }
+  button:active{transform:scale(.975);}
+  button:focus-visible{outline:2px solid var(--action); outline-offset:3px;}
+
+  .btn-primary{
+    background:var(--action); color:var(--ink);
+    letter-spacing:.04em;
+    box-shadow:0 0 0 1px rgba(0,245,212,.35), 0 8px 28px rgba(0,245,212,.28);
+  }
+  .btn-primary:hover{background:#25FFE0;}
+  .btn-primary:disabled{
+    background:var(--surface-hi); color:var(--text-dim);
+    box-shadow:none; cursor:not-allowed;
+  }
+  .btn-secondary{
+    background:transparent; color:var(--text);
+    border:1px solid rgba(255,255,255,.16); margin-top:10px;
+  }
+  .btn-secondary:hover{border-color:rgba(255,255,255,.35);}
+  .btn-danger{
+    background:transparent; color:var(--alert);
+    border:1px solid rgba(255,0,85,.35); margin-top:10px;
+    font-size:.85rem; padding:11px;
+  }
+  .btn-danger:hover{background:rgba(255,0,85,.08);}
+  .link-btn{
+    background:none; border:none; color:var(--text-dim); text-decoration:underline;
+    font-size:.8rem; width:auto; padding:6px; margin:10px auto 0; display:block;
+    font-weight:500;
+  }
+  .link-btn:hover{color:var(--action);}
+
+  /* ---------- Config ---------- */
+  .cfg-block{
+    background:var(--surface-hi); border:1px solid rgba(255,255,255,.05);
+    border-radius:14px; padding:14px 16px; margin-bottom:12px;
+  }
+  .cfg-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .cfg-title{font-weight:700; font-size:.95rem; color:var(--text);}
+  .cfg-hint{font-size:.72rem; color:var(--text-dim); line-height:1.45;}
+
+  .stepper{display:flex; align-items:center; gap:12px;}
+  .stepper button{
+    width:34px; height:34px; padding:0; border-radius:9px; font-size:1.2rem;
+    background:rgba(0,245,212,.1); color:var(--action);
+    border:1px solid rgba(0,245,212,.3); box-shadow:none;
+  }
+  .stepper button:hover:not(:disabled){background:rgba(0,245,212,.2);}
+  .stepper button:disabled{opacity:.25; cursor:not-allowed;}
+  .stepper .val{
+    font-weight:700; font-size:1.5rem; color:var(--action);
+    min-width:28px; text-align:center; font-variant-numeric:tabular-nums;
+  }
+
+  .toggle{
+    width:52px; height:30px; border-radius:15px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+    position:relative; cursor:pointer; transition:background .2s, border-color .2s; flex-shrink:0;
+  }
+  .toggle .knob{
+    position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+    background:var(--text-dim); transition:transform .2s, background .2s;
+  }
+  .toggle.on{background:rgba(226,232,240,.18); border-color:var(--mrwhite);}
+  .toggle.on .knob{
+    transform:translateX(22px); background:var(--mrwhite);
+    box-shadow:0 0 12px rgba(226,232,240,.8);
+  }
+
+  .name-inputs{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+  .name-inputs input{
+    background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.1);
+    border-radius:9px; padding:11px 12px; color:var(--text);
+    font-family:'Space Grotesk',sans-serif; font-size:.95rem; width:100%;
+  }
+  .name-inputs input::placeholder{color:var(--text-dim);}
+  .name-inputs input:focus{outline:none; border-color:var(--action);}
+
+  /* ---------- Catégories ---------- */
+  .cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+  .cat-chip{
+    background:var(--surface-hi); border:1.5px solid rgba(255,255,255,.07);
+    border-radius:13px; padding:12px 8px; text-align:center; cursor:pointer;
+    user-select:none; transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .cat-chip:hover{border-color:rgba(0,245,212,.3);}
+  .cat-chip .emoji{font-size:1.3rem; display:block; margin-bottom:3px;}
+  .cat-chip .label{font-size:.78rem; font-weight:700; color:var(--text);}
+  .cat-chip .count{font-size:.62rem; color:var(--text-dim); margin-top:2px; display:block;}
+  .cat-chip.selected{
+    border-color:var(--action); background:rgba(0,245,212,.08);
+    box-shadow:0 0 18px rgba(0,245,212,.15);
+  }
+  .cat-chip.selected .label{color:var(--action);}
+
+  .warn{
+    background:rgba(255,0,85,.1); border:1px solid rgba(255,0,85,.4);
+    border-radius:11px; padding:11px 13px; font-size:.8rem; color:var(--alert);
+    margin-bottom:12px; font-weight:500;
+  }
+
+  /* ---------- Passage / mot ---------- */
+  .skull{font-size:3rem; margin-bottom:6px;}
+  #pass-title{
+    font-weight:700; font-size:1.1rem; color:var(--text-dim); margin:0 0 6px;
+    text-transform:uppercase; letter-spacing:.14em;
+  }
+  #pass-name{
+    font-weight:700; font-size:2rem; color:var(--action); margin:0 0 12px;
+    letter-spacing:.02em; text-shadow:0 0 22px rgba(0,245,212,.5);
+  }
+
+  .word-box{
+    background:var(--bg); border:1.5px dashed rgba(0,245,212,.35);
+    border-radius:14px; padding:30px 16px; margin:16px 0 20px; cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .word-box:hover{border-color:rgba(0,245,212,.6); background:#0d0b18;}
+  .word-label{
+    font-size:.68rem; text-transform:uppercase; letter-spacing:.2em;
+    color:var(--text-dim); margin-bottom:10px; font-weight:600;
+  }
+  .word-text{
+    font-weight:700; font-size:2rem; color:var(--action);
+    word-break:break-word; line-height:1.2;
+    text-shadow:0 0 30px rgba(0,245,212,.4);
+  }
+  .word-text.mrwhite{
+    color:var(--mrwhite); font-size:1.35rem;
+    text-shadow:0 0 24px rgba(226,232,240,.55);
+  }
+  .word-hidden{font-size:.95rem; color:var(--text-dim); letter-spacing:.04em;}
+
+  .players-row{display:flex; justify-content:center; gap:8px; margin-top:18px; flex-wrap:wrap;}
+  .dot{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.15);}
+  .dot.done{background:var(--action); box-shadow:0 0 8px rgba(0,245,212,.7);}
+
+  /* ---------- Règles / ordre ---------- */
+  .rules{
+    text-align:left; background:var(--surface-hi); border-radius:13px;
+    border:1px solid rgba(255,255,255,.05);
+    padding:14px 16px; font-size:.84rem; line-height:1.65;
+    color:var(--text-dim); margin-bottom:18px;
+  }
+  .rules b{color:var(--action); font-weight:600;}
+
+  .order-item{
+    display:flex; align-items:center; gap:12px; background:var(--surface-hi);
+    border:1px solid rgba(255,255,255,.06); border-radius:11px;
+    padding:11px 14px; text-align:left; margin-bottom:8px;
+  }
+  .order-num{
+    font-weight:700; font-size:1rem; color:var(--action);
+    min-width:22px; font-variant-numeric:tabular-nums;
+  }
+  .order-name{font-weight:600; font-size:1rem; color:var(--text);}
+
+  /* ---------- Vote ---------- */
+  .vote-option{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface-hi); border:1.5px solid rgba(255,255,255,.07);
+    border-radius:13px; padding:14px 16px; margin-bottom:9px; cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .vote-option:hover{border-color:rgba(0,245,212,.3);}
+  .vote-option .name{font-weight:600; font-size:1rem; color:var(--text);}
+  .vote-option .check{
+    width:22px; height:22px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.2); flex-shrink:0; transition:.15s;
+  }
+  .vote-option.selected{
+    border-color:var(--action); background:rgba(0,245,212,.08);
+  }
+  .vote-option.selected .check{
+    background:var(--action); border-color:var(--action);
+    box-shadow:0 0 12px rgba(0,245,212,.7);
+  }
+
+  .alive-bar{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; justify-content:center;}
+  .alive-pill{
+    font-size:.72rem; padding:4px 11px; border-radius:20px; font-weight:600;
+    background:rgba(0,245,212,.1); color:var(--action);
+    border:1px solid rgba(0,245,212,.25);
+  }
+  .alive-pill.dead{
+    background:rgba(255,255,255,.03); color:var(--text-dim);
+    border-color:rgba(255,255,255,.08); text-decoration:line-through;
+  }
+
+  /* ---------- Élimination ---------- */
+  .elim-banner{
+    text-align:center; padding:20px; border-radius:14px; margin-bottom:16px;
+    background:var(--surface-hi); border:1px solid rgba(255,255,255,.08);
+  }
+  .elim-banner .who{
+    font-weight:700; font-size:1.7rem; color:var(--text); margin-bottom:4px;
+  }
+  .role-tag{
+    display:inline-block; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em;
+    padding:6px 15px; border-radius:8px; font-weight:700; margin-top:10px;
+  }
+  .role-tag.civil{
+    background:rgba(58,134,255,.15); color:var(--civil);
+    border:1px solid rgba(58,134,255,.4);
+  }
+  .role-tag.undercover{
+    background:rgba(255,190,11,.15); color:var(--undercover);
+    border:1px solid rgba(255,190,11,.4);
+  }
+  .role-tag.mrwhite{
+    background:rgba(226,232,240,.12); color:var(--mrwhite);
+    border:1px solid rgba(226,232,240,.35);
+    box-shadow:0 0 18px rgba(226,232,240,.25);
+  }
+
+  #mrwhite-guess-box{
+    border:1px solid rgba(226,232,240,.3); border-radius:14px;
+    padding:16px; background:rgba(226,232,240,.04);
+  }
+  #mrwhite-guess-box input{
+    background:rgba(0,0,0,.35); border:1px solid rgba(226,232,240,.3);
+    border-radius:11px; padding:14px; color:var(--text);
+    font-family:'Space Grotesk',sans-serif; font-size:1rem; width:100%;
+    margin-bottom:12px; text-align:center;
+  }
+  #mrwhite-guess-box input::placeholder{color:var(--text-dim);}
+  #mrwhite-guess-box input:focus{outline:none; border-color:var(--mrwhite);}
+
+  /* ---------- Résultat ---------- */
+  .result-banner{text-align:center; padding:20px; border-radius:14px; margin-bottom:16px;}
+  .result-banner h2{font-weight:700; font-size:1.4rem; margin:0 0 8px; letter-spacing:.02em;}
+  .result-banner .sub{font-size:.85rem; color:var(--text-dim); line-height:1.55;}
+
+  .result-banner.civil{
+    background:rgba(58,134,255,.12); border:1px solid rgba(58,134,255,.4);
+  }
+  .result-banner.civil h2{color:var(--civil);}
+  .result-banner.imposter{
+    background:rgba(255,190,11,.12); border:1px solid rgba(255,190,11,.4);
+  }
+  .result-banner.imposter h2{color:var(--undercover);}
+  .result-banner.mrwhite{
+    background:rgba(226,232,240,.1); border:1px solid rgba(226,232,240,.4);
+    box-shadow:0 0 30px rgba(226,232,240,.15);
+  }
+  .result-banner.mrwhite h2{color:var(--mrwhite);}
+
+  .reveal-line{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:10px 4px; border-bottom:1px solid rgba(255,255,255,.06); font-size:.88rem;
+    color:var(--text);
+  }
+  .reveal-line:last-child{border-bottom:none;}
+  .reveal-line .tag{
+    font-size:.6rem; text-transform:uppercase; letter-spacing:.08em;
+    padding:3px 9px; border-radius:6px; flex-shrink:0; font-weight:700;
+  }
+  .tag.civil{background:rgba(58,134,255,.15); color:var(--civil);}
+  .tag.undercover{background:rgba(255,190,11,.15); color:var(--undercover);}
+  .tag.mrwhite{background:rgba(226,232,240,.12); color:var(--mrwhite);}
+
+  /* ---------- Classement ---------- */
+  .score-row{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface-hi); border:1px solid rgba(255,255,255,.05);
+    border-radius:11px; padding:12px 15px; margin-bottom:8px;
+  }
+  .score-row .name{font-weight:600; color:var(--text);}
+  .score-row .pts{
+    font-weight:700; font-size:1.3rem; color:var(--action);
+    font-variant-numeric:tabular-nums;
+  }
+  .score-row.leader{
+    border-color:rgba(0,245,212,.45);
+    box-shadow:0 0 20px rgba(0,245,212,.12);
+  }
+
+  /* ---------- Amnésie (revoir son mot) ---------- */
+  #recheck-pick, #recheck-show{
+    border:1px solid rgba(255,0,85,.35); border-radius:14px;
+    padding:16px; background:rgba(255,0,85,.03);
+  }
+  #recheck-pick .step-label, #recheck-show .word-label{color:var(--alert);}
+  #recheck-show .word-box{border-color:rgba(255,0,85,.35);}
+  #recheck-show .word-box:hover{border-color:rgba(255,0,85,.6);}
+
+  #vote-confirm-btn{
+    font-size:.88rem; line-height:1.35; padding:14px 16px;
+    white-space:normal;
+  }
+
+  footer{text-align:center; font-size:.72rem; color:var(--text-dim); margin-top:16px; opacity:.7;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1>Undercover</h1>
+  <div class="subtitle">Arrête d'mentiiiiir</div>
+
+  <div class="card">
+
+    <!-- SETUP -->
+    <div id="setup" class="screen active">
+
+      <div class="cfg-block">
+        <div class="cfg-head">
+          <div>
+            <div class="cfg-title">Joueurs</div>
+            <div class="cfg-hint">3 à 12</div>
+          </div>
+          <div class="stepper">
+            <button id="pl-minus" onclick="changePlayerCount(-1)">−</button>
+            <span class="val" id="pl-count">3</span>
+            <button id="pl-plus" onclick="changePlayerCount(1)">+</button>
+          </div>
+        </div>
+        <div class="name-inputs" id="name-inputs"></div>
+      </div>
+
+      <div class="cfg-block">
+        <div class="cfg-head">
+          <div style="flex:1; padding-right:12px;">
+            <div class="cfg-title">Undercovers</div>
+            <div class="cfg-hint">Ils ont tous un secret ! Une mission : le garder à tout prix…</div>
+          </div>
+          <div class="stepper">
+            <button id="uc-minus" onclick="changeUndercoverCount(-1)">−</button>
+            <span class="val" id="uc-count">1</span>
+            <button id="uc-plus" onclick="changeUndercoverCount(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-block">
+        <div class="cfg-head">
+          <div style="flex:1; padding-right:12px;">
+            <div class="cfg-title">Mr White</div>
+            <div class="cfg-hint">Pas de mot, force tonton !</div>
+          </div>
+          <div class="toggle" id="mw-toggle" onclick="toggleMrWhite()"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <div class="step-label" style="margin-top:18px;">Catégories</div>
+      <div class="cat-grid" id="cat-grid"></div>
+
+      <div id="setup-warn" class="warn" style="display:none;"></div>
+
+      <button class="btn-primary" id="start-btn" onclick="startGame()">Les jeux sont faits ! Rien ne va plus…</button>
+      <button class="link-btn" onclick="goToScoreboard()">Voir le classement</button>
+    </div>
+
+    <!-- ORDER -->
+    <div id="order-screen" class="screen center">
+      <div class="step-label">Ordre de passage</div>
+      <p>Voici qui tire son mot en premier :</p>
+      <div id="order-list"></div>
+      <button class="btn-primary" onclick="beginDraw()">C'est parti</button>
+    </div>
+
+    <!-- PASS -->
+    <div id="pass-screen" class="screen center">
+      <div class="skull">☠️</div>
+      <h2 id="pass-title">Vas là bas !</h2>
+      <p id="pass-name"></p>
+      <p>Les autres, on regarde ailleurs.</p>
+      <button class="btn-primary" onclick="showWord()">C'est op pour moi !</button>
+    </div>
+
+    <!-- REVEAL -->
+    <div id="reveal-screen" class="screen center">
+      <div class="word-label" id="reveal-name-label"></div>
+      <div class="word-box" onclick="toggleWord()">
+        <div class="word-hidden" id="word-hidden-text">Clique pour voir ton mot</div>
+        <div class="word-text" id="word-text" style="display:none;"></div>
+      </div>
+      <button class="btn-primary" onclick="nextPlayer()">Promis, j'oublie pas !</button>
+      <div class="players-row" id="dots-row"></div>
+    </div>
+
+    <!-- DISCUSSION -->
+    <div id="discuss-screen" class="screen center">
+      <div class="step-label" id="discuss-round-label">Tour de discussion</div>
+      <div class="alive-bar" id="discuss-alive"></div>
+      <div class="rules">
+        <b>Indices :</b> chacun son tour, une phrase sur son mot, sans le dire cash.<br><br>
+        <b>Mr White</b> n'a pas de mot : il bluffe à partir de ce que les autres racontent.<br><br>
+        Quand vous êtes prêts, passez au vote.
+      </div>
+      <button class="btn-primary" onclick="goToVote()">Passer au vote</button>
+      <button class="link-btn" onclick="openRecheck('discuss-screen')">Mémoire de zub ?</button>
+    </div>
+
+    <!-- VOTE -->
+    <div id="vote-screen" class="screen">
+      <div class="step-label" id="vote-round-label">Vote</div>
+      <p>Faut faire un choix fami, pas de pitié.</p>
+      <div id="vote-list"></div>
+      <button class="btn-primary" id="vote-confirm-btn" onclick="confirmVote()" disabled>La tribu a décidé de vous éliminer et leur sentence est irrévocable !</button>
+      <button class="link-btn" onclick="openRecheck('vote-screen')">Mémoire de zub ?</button>
+    </div>
+
+    <!-- RECHECK: pick who -->
+    <div id="recheck-pick" class="screen">
+      <div class="step-label">Mémoire de zub ?</div>
+      <p>Prends le tel discrètement et tape sur ton nom. Personne d'autre ne regarde.</p>
+      <div id="recheck-list"></div>
+      <button class="btn-secondary" onclick="cancelRecheck()">Annuler</button>
+    </div>
+
+    <!-- RECHECK: show word -->
+    <div id="recheck-show" class="screen center">
+      <div class="word-label" id="recheck-name-label"></div>
+      <p style="margin-bottom:0;">T'es une flockaille mais tiens :</p>
+      <div class="word-box" onclick="toggleRecheckWord()">
+        <div class="word-hidden" id="recheck-hidden">Clique pour revoir ton mot</div>
+        <div class="word-text" id="recheck-word" style="display:none;"></div>
+      </div>
+      <button class="btn-primary" onclick="closeRecheck()">C'est bon, on reprend</button>
+    </div>
+
+    <!-- ELIMINATION -->
+    <div id="elim-screen" class="screen">
+      <div class="elim-banner">
+        <div class="who" id="elim-name"></div>
+        <div id="elim-role"></div>
+        <div id="elim-punch" style="margin-top:12px; font-size:.9rem; line-height:1.5; color:var(--text);"></div>
+      </div>
+
+      <div id="mrwhite-guess-box" style="display:none;">
+        <p style="text-align:center;">Mr White, dernière chance : c'est quoi le mot des civils ?</p>
+        <input type="text" id="mrwhite-input" placeholder="Tape le mot exact..." autocomplete="off">
+        <button class="btn-primary" onclick="submitMrWhiteGuess()">Valider ma réponse</button>
+      </div>
+
+      <div id="elim-continue-box">
+        <button class="btn-primary" onclick="afterElimination()">Continuer</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-screen" class="screen">
+      <div id="result-banner" class="result-banner">
+        <h2 id="result-title"></h2>
+        <div class="sub" id="result-sub"></div>
+      </div>
+      <div class="rules" id="reveal-all"></div>
+      <button class="btn-primary" onclick="goToScoreboard()">Voir le classement</button>
+      <button class="btn-secondary" onclick="backToSetup()">Nouvelle manche</button>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div id="scoreboard-screen" class="screen">
+      <div class="step-label">Classement</div>
+      <div id="score-list"></div>
+      <button class="btn-primary" onclick="backToSetup()">Nouvelle manche</button>
+      <button class="btn-danger" onclick="resetAll()">Réinitialiser scores &amp; historique</button>
+    </div>
+
+  </div>
+
+  <footer>Ne montre jamais ton mot aux autres joueurs</footer>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+
+const CATEGORIES = {
+  anime: {
+    label:"Anime", emoji:"\u2694\uFE0F",
+    pairs:[
+      ["Luffy","Ace"],["Zoro","Mihawk"],["Nami","Robin"],["Marine","Pirate"],
+      ["Fruit du démon","Haki"],["One Piece","Grand Line"],["Chapeau de paille","Barbe Blanche"],
+      ["Going Merry","Thousand Sunny"],["Sanji","Zeff"],["Shanks","Barbe Noire"],
+      ["Wano","Alabasta"],["Marineford","Enies Lobby"],["Doflamingo","Kaido"],
+      ["Akainu","Aokiji"],["Roger","Rayleigh"],
+      ["Eren","Zeke"],["Titan Colossal","Titan Cuirassé"],["Mikasa","Annie"],
+      ["Mur Maria","Mur Sina"],["Levi","Kenny"],["Titan Originel","Titan Fondateur"],
+      ["Armin","Erwin"],["Marley","Eldia"],["Corps de Reconnaissance","Police Militaire"],
+      ["Guerre mondiale","Grand Terrassement"],
+      ["Naruto","Boruto"],["Sasuke","Itachi"],["Sharingan","Byakugan"],["Akatsuki","Anbu"],
+      ["Kakashi","Obito"],["Rasengan","Chidori"],["Konoha","Suna"],["Madara","Hashirama"],
+      ["Jinchuriki","Bijuu"],["Sage des Six Chemins","Kaguya"],
+      ["Tanjiro","Zenitsu"],["Nezuko","Muzan"],["Pilier de l'Eau","Pilier du Feu"],
+      ["Hashira","Oni"],["Respiration du Souffle","Nichirin"],
+      ["Gojo","Sukuna"],["Domain Expansion","Cursed Technique"],["Yuji","Megumi"],
+      ["Goku","Vegeta"],["Super Saiyan","Ultra Instinct"],["Cell","Freezer"],
+      ["Boule de cristal","Radar"],["Namek","Terre"],
+      ["Death Note","Shinigami"],["L","Near"],["Light","Kira"],["Ryuk","Rem"],
+      ["All Might","Endeavor"],["One For All","All For One"],["Deku","Bakugo"],
+      ["Isagi","Bachira"],["Ego Jinpachi","Sélectionneur"],
+
+      // --- Lore technique (niveau connaisseur) ---
+      ["Coordonnée","Chemins"],
+      ["Titan d'Attaque","Titan Charrette"],
+      ["Ymir Fritz","Roi Fritz"],
+      ["Fluide rachidien","Sérum"],
+      ["Titan pur","Titan intelligent"],
+      ["Fluide Royal","Fluide Offensif"],
+      ["Logia","Paramecia"],
+      ["Zoan","Zoan Ancien"],
+      ["Gear 5","Nika"],
+      ["Poneglyphe","Road Poneglyphe"],
+      ["Siècle Oublié","Arme Antique"],
+      ["Buster Call","Ordre d'Amiral"],
+      ["Sept Corsaires","Quatre Empereurs"],
+      ["Granit marin","Vivre Card"],
+      ["Édo Tensei","Kuchiyose"],
+      ["Mangekyou","Rinnegan"],
+      ["Susanoo","Amaterasu"],
+      ["Kamui","Hiraishin"],
+      ["Tsukuyomi Infini","Œil de Lune"],
+      ["Chakra","Ninjutsu"],
+      ["Jonin","Chunin"],
+      ["Énergie occulte","Technique innée"],
+      ["Extension du Territoire","Technique inversée"],
+      ["Serment contraignant","Sortilège"],
+      ["Kaioken","Genkidama"],
+      ["Fusion","Potara"],
+      ["Marque du pourfendeur","Monde transparent"],
+      ["Lune Supérieure","Lune Inférieure"],
+      ["Flow","Metavision"],
+      ["Bankai","Shikai"],
+      ["Hollow","Shinigami"],
+      ["Nen","Hatsu"],
+      ["Alchimie","Transmutation"],
+      ["Pierre philosophale","Échange équivalent"],
+
+      // --- Classiques d'autres animes ---
+      ["Ichigo","Rukia"],
+      ["Edward Elric","Alphonse"],
+      ["Asta","Yuno"],
+      ["Meliodas","Escanor"],
+      ["Yugi","Kaiba"],
+      ["Pikachu","Salamèche"],
+      ["Pokéball","Master Ball"],
+      ["Sacha","Ondine"],
+      ["Conan","Kaito Kid"],
+      ["Guts","Griffith"],
+      ["Thorfinn","Askeladd"],
+      ["Denji","Makima"],
+      ["Power","Aki"],
+      ["Anya","Loid"],
+      ["Mob","Reigen"],
+      ["Saitama","Genos"],
+      ["Garou","Boros"],
+      ["Killua","Gon"],
+      ["Hisoka","Chrollo"],
+      ["Kurapika","Brigade Fantôme"],
+      ["Sakura","Hinata"],
+      ["Rock Lee","Might Guy"],
+      ["Jiraiya","Orochimaru"],
+      ["Lelouch","Suzaku"],
+      ["Vinland","Valhalla"]
+    ]
+  },
+  ecran:{
+    label:"Séries & Films", emoji:"\uD83C\uDFAC",
+    pairs:[
+      // Séries
+      ["Squid Game","Alice in Borderland"],["Money Heist","Prison Break"],
+      ["Breaking Bad","Better Call Saul"],["Stranger Things","Dark"],
+      ["Game of Thrones","House of the Dragon"],["The Boys","Invincible"],
+      ["Peaky Blinders","The Wire"],["Wednesday","Sabrina"],
+      ["The Last of Us","Walking Dead"],["Friends","How I Met Your Mother"],
+      ["Euphoria","Skins"],["Vikings","The Last Kingdom"],["Narcos","El Chapo"],
+      ["You","Dexter"],["Sherlock","Bones"],["La Casa de Papel","Lupin"],
+      ["Elite","Sex Education"],["Rick and Morty","Family Guy"],
+      ["Validé","Engrenages"],["Kaamelott","Bref"],
+      ["Black Mirror","Twilight Zone"],["Suits","Better Call Saul"],
+      ["The Office","Parks and Recreation"],["Chernobyl","Le Bureau des Légendes"],
+      ["Mindhunter","True Detective"],["Ozark","Bloodline"],
+      ["Arcane","Cyberpunk Edgerunners"],["Severance","Westworld"],
+      ["The Crown","Versailles"],["Lucifer","Supernatural"],
+      ["Braquo","HPI"],["Dix pour cent","Call My Agent"],
+      ["Marseille","Baron Noir"],["Le Bazar de la Charité","Un Village Français"],
+      ["Skam France","Clem"],["Fais pas ci fais pas ça","Scènes de ménages"],
+      ["Plus belle la vie","Demain nous appartient"],
+
+      // Films
+      ["Matrix","Inception"],["Marvel","DC"],["Batman","Joker"],
+      ["Star Wars","Star Trek"],["Le Parrain","Scarface"],["John Wick","Kingsman"],
+      ["Interstellar","Dune"],["Titanic","Avatar"],["Fast and Furious","Transporter"],
+      ["Harry Potter","Le Seigneur des Anneaux"],["Jurassic Park","King Kong"],
+      ["Avengers","X-Men"],["Venom","Carnage"],["Top Gun","Rocky"],
+      ["Inglourious Basterds","Django Unchained"],["Shrek","Kung Fu Panda"],
+      ["Minions","Madagascar"],["Get Out","Us"],
+      ["Les Tuche","Camping"],["Intouchables","Le Dîner de cons"],["Taxi","Banlieue 13"],
+      ["Le Fabuleux Destin d'Amélie Poulain","La Haine"],
+      ["Astérix Mission Cléopâtre","Les Visiteurs"],
+      ["Qu'est-ce qu'on a fait au Bon Dieu","Bienvenue chez les Ch'tis"],
+      ["Le Grand Bleu","Léon"],["Nikita","Lucy"],
+      ["La Cité de la Peur","Le Père Noël est une ordure"],
+      ["OSS 117","Brice de Nice"],["Podium","Le Dîner de cons"],
+      ["Gladiator","Braveheart"],["Seven","Zodiac"],
+      ["Fight Club","American Psycho"],["Shutter Island","Memento"],
+      ["Whiplash","La La Land"],["Parasite","Joker"],
+      ["Le Loup de Wall Street","Casino"],["Heat","Le Cercle Rouge"],
+      ["Blade Runner","Ghost in the Shell"],["Alien","Predator"],
+      ["Le Roi Lion","Mulan"],["Toy Story","Là-haut"],
+      ["Coco","Vice-Versa"],["Le Voyage de Chihiro","Princesse Mononoké"],
+      ["Your Name","Les Enfants du Temps"],["Akira","Ghost in the Shell"],
+      ["Mad Max","Furiosa"],["Sicario","No Country for Old Men"],
+      ["Oppenheimer","Tenet"],["Le Prestige","Ex Machina"],
+      ["Old Boy","Battle Royale"],["Snatch","Lock Stock"],
+      ["Pulp Fiction","Reservoir Dogs"],["Kill Bill","Death Proof"],
+      ["Rush Hour","Bad Boys"],["Ocean's Eleven","Now You See Me"],
+      ["Catch Me If You Can","Arnaque à la Colombienne"],
+      ["Le Cinquième Élément","Valérian"],["Astérix","Obélix"]
+    ]
+  },
+  meme:{
+    label:"Mèmes FR", emoji:"\uD83D\uDE02",
+    pairs:[
+      ["Jean-Pierre Coffe","C'est de la merde"],
+      ["Le Gorafi","Nordpresse"],
+      ["Golden Moustache","Studio Bagel"],
+      ["Nabilla","Non mais allô quoi"],
+      ["Le coup de boule de Zidane","Carton rouge"],
+      ["Cyril Hanouna","TPMP"],
+      ["Bigflo et Oli","Orelsan"],
+      ["Le Zapping","Groland"],
+      ["Bref","Palmashow"],
+      ["Un gars une fille","Caméra Café"],
+      ["McFly et Carlito","Squeezie"],
+      ["Brice de Nice","Cassé"],
+      ["Bienvenue chez les Ch'tis","L'accent du Nord"],
+      ["Jul","La Zone"],
+      ["Michel Drucker","Vivement dimanche"],
+      ["Jean-Marie Bigard","Blague de comptoir"],
+      ["Patrick Sébastien","Les Sardines"],
+      ["Kaamelott","Perceval"],
+      ["Le Père Noël est une ordure","Le Splendid"],
+      ["Les Visiteurs","Jacquouille"],
+      ["OSS 117","Hubert Bonisseur"],
+      ["Mission Cléopâtre","Otis"],
+      ["La Cité de la Peur","Odile Deray"],
+      ["Norman","Cyprien"],
+      ["Rémi Gaillard","Caméra cachée"],
+      ["Mister V","Lacrim"],
+      ["Inoxtag","Everest"],
+      ["Michou","Team Croûton"],
+      ["Tibo InShape","Salle de sport"],
+      ["Amixem","Défi débile"],
+      ["Domingo","Popcorn"],
+      ["Le Rire Jaune","Kevin Tran"],
+      ["Booba","Kaaris"],
+      ["Aya Nakamura","Djadja"],
+      ["Stromae","Alors on danse"],
+      ["Gims","Bella"],
+      ["Grand Corps Malade","Slam"],
+      ["Le seum","Le sang"],
+      ["Wesh","Frérot"],
+      ["Ça part en cacahuète","Le bordel"],
+      ["Intouchables","Pas de bras pas de chocolat"],
+      ["Amélie Poulain","Montmartre"],
+      ["Éric et Ramzy","La Tour Montparnasse"],
+      ["Le Palmashow","Very Bad Blagues"],
+      ["Squeezie","Amixem"]
+    ]
+  },
+  crossover:{
+    label:"Crossover", emoji:"\uD83C\uDF00",
+    pairs:[
+      ["Le Joker","Hisoka"],
+      ["Saitama","Zidane"],
+      ["Blue Lock","Équipe de France"],
+      ["Geyser","Volcan"],
+      ["Cannes","Saint-Tropez"],
+      ["Lays","Pringles"],
+      ["Offrir","Partager"],
+      ["Poivre","Piment"],
+      ["Batman","Zoro"],
+      ["Thanos","Muzan"],
+      ["Gandalf","Dumbledore"],
+      ["Messi","Luffy"],
+      ["Mbappé","Sonic"],
+      ["Iron Man","Franky"],
+      ["Dark Vador","Sasuke"],
+      ["Sherlock","L"],
+      ["Rocky","Baki"],
+      ["Terminator","Titan Cuirassé"],
+      ["Squid Game","Hunger Games"],
+      ["Le Parrain","Doflamingo"],
+      ["Napoléon","Kaido"],
+      ["Kobe Bryant","Kuroko"],
+      ["Poker","Bluff"],
+      ["Échecs","Death Note"],
+      ["Rubik's Cube","Sudoku"],
+      ["Braquage","Casse du siècle"],
+      ["Ronaldo","Vegeta"],
+      ["Neymar","Zenitsu"],
+      ["Haaland","Titan Colossal"],
+      ["Benzema","Itachi"],
+      ["Griezmann","Usopp"],
+      ["PSG","Équipage du Chapeau de paille"],
+      ["Real Madrid","La Marine"],
+      ["Ballon d'Or","One Piece"],
+      ["Coupe du monde","Grand Line"],
+      ["Michael Jordan","Goku"],
+      ["Mike Tyson","All Might"],
+      ["McGregor","Bakugo"],
+      ["Einstein","Senku"],
+      ["Elon Musk","Doflamingo"],
+      ["Bitcoin","Berry"],
+      ["Netflix","Crunchyroll"],
+      ["GPS","Log Pose"],
+      ["Wifi","Haki"],
+      ["Wikipédia","Poneglyphe"],
+      ["Google","Byakugan"],
+      ["Loup-garou","Undercover"],
+      ["Monopoly","La Bourse"],
+      ["Mafia","Yakuza"],
+      ["Roi","Empereur"],
+      ["Château fort","Forteresse"],
+      ["Marathon","Ultra Instinct"],
+      ["Insomnie","Zenitsu"],
+      ["Un café serré","Le Kaioken"]
+    ]
+  },
+  ordinaire:{
+    label:"Ordinaires", emoji:"\uD83E\uDDE0",
+    pairs:[
+      // Lieu / objet-machine qui va avec (vibe banque / distributeur)
+      ["Banque","Distributeur de billets"],
+      ["Poste","Boîte aux lettres"],
+      ["Restaurant","Menu"],
+      ["Cinéma","Écran"],
+      ["Hôpital","Urgences"],
+      ["Pharmacie","Ordonnance"],
+      ["Supermarché","Caisse automatique"],
+      ["Aéroport","Porte d'embarquement"],
+      ["Hôtel","Réception"],
+      ["Gare","Quai"],
+      ["Station-service","Pompe"],
+      ["Parking","Horodateur"],
+      ["Péage","Badge télépéage"],
+      ["Boulangerie","Four"],
+      ["Cuisine","Micro-ondes"],
+      ["Salle de sport","Tapis de course"],
+      ["Piscine","Plongeoir"],
+      ["Bureau","Imprimante"],
+      ["École","Tableau"],
+      ["Musée","Audioguide"],
+      ["Stade","Tribune"],
+      ["Théâtre","Rideau"],
+      ["Église","Cloche"],
+      ["Prison","Barreaux"],
+      ["Tribunal","Marteau du juge"],
+      ["Laverie","Machine à laver"],
+      ["Casino","Machine à sous"],
+      ["Métro","Tourniquet"],
+      ["Taxi","Compteur"],
+      ["Bibliothèque","Emprunt"],
+      ["Serrure","Clé"],
+      ["Portefeuille","Carte bleue"],
+      ["Facture","Reçu"],
+      ["Évier","Robinet"],
+      ["Frigo","Glaçon"],
+      ["Ascenseur","Bouton d'étage"],
+      ["Voiture","Clignotant"],
+      ["Téléphone","Chargeur"],
+      ["Ordinateur","Clavier"],
+      ["Lit","Réveil"],
+      ["Douche","Pommeau"],
+      ["Jardin","Arrosoir"],
+      ["Feu rouge","Passage piéton"],
+      ["Autoroute","Aire de repos"],
+      ["Camping","Tente"]
+    ]
+  }
+};
+
+const KEY_HISTORY = "undercover:usedWords";
+const KEY_SCORES  = "undercover:scores";
+const DEFAULT_NAMES = ["Nico","Axel","Rémi"];
+
+// Catégorie "All-in-one" : toutes les paires du jeu, dédoublonnées.
+(function buildAllCategory(){
+  const seen = {};
+  const all = [];
+  Object.keys(CATEGORIES).forEach(function(key){
+    CATEGORIES[key].pairs.forEach(function(p){
+      const k = p[0] + "|" + p[1];
+      if(!seen[k]){ seen[k] = true; all.push(p); }
+    });
+  });
+  CATEGORIES.all = { label:"All-in-one", emoji:"\uD83C\uDFB2", pairs: all };
+})();
+
+/* ==================== STATE ==================== */
+
+let playerCount = 3;
+let undercoverCount = 1;
+let mrWhiteOn = false;
+let playerNames = ["Nico","Axel","Rémi"];
+
+let selectedCategories = new Set(["anime"]);
+let usedWordKeys = new Set();
+let scores = {};
+
+let civilWord="", undercoverWord="";
+let roles = {};
+let wordFor = {};
+let alive = [];
+let turnOrder = [];
+let currentIndex = 0;
+let revealed = false;
+let selectedVote = null;
+let roundNum = 1;
+let lastEliminated = null;
+
+/* ==================== STORAGE ==================== */
+
+async function loadPersisted(){
+  try{
+    const h = await window.storage.get(KEY_HISTORY, false);
+    if(h && h.value) usedWordKeys = new Set(JSON.parse(h.value));
+  }catch(e){ usedWordKeys = new Set(); }
+  try{
+    const s = await window.storage.get(KEY_SCORES, false);
+    if(s && s.value) scores = JSON.parse(s.value);
+  }catch(e){ scores = {}; }
+}
+async function saveHistory(){
+  try{ await window.storage.set(KEY_HISTORY, JSON.stringify([...usedWordKeys]), false); }catch(e){}
+}
+async function saveScores(){
+  try{ await window.storage.set(KEY_SCORES, JSON.stringify(scores), false); }catch(e){}
+}
+
+/* ==================== NAV ==================== */
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ==================== SETUP ==================== */
+
+function renderNameInputs(){
+  const box = document.getElementById('name-inputs');
+  box.innerHTML = '';
+  for(let i=0;i<playerCount;i++){
+    if(playerNames[i] === undefined || playerNames[i] === null){
+      playerNames[i] = DEFAULT_NAMES[i] || ("Joueur " + (i+1));
+    }
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = playerNames[i];
+    inp.placeholder = "Joueur " + (i+1);
+    inp.addEventListener('input', (e)=>{ playerNames[i] = e.target.value; });
+    box.appendChild(inp);
+  }
+  playerNames.length = playerCount;
+}
+
+function maxUndercovers(){
+  // Keep imposters around a third of the table so the game lasts several rounds
+  const maxImposters = Math.max(1, Math.floor(playerCount / 3));
+  const mw = mrWhiteOn ? 1 : 0;
+  return Math.max(1, maxImposters - mw);
+}
+
+function changePlayerCount(delta){
+  playerCount = Math.min(12, Math.max(3, playerCount + delta));
+  undercoverCount = Math.min(undercoverCount, maxUndercovers());
+  renderSetup();
+}
+function changeUndercoverCount(delta){
+  undercoverCount = Math.min(maxUndercovers(), Math.max(1, undercoverCount + delta));
+  renderSetup();
+}
+function toggleMrWhite(){
+  mrWhiteOn = !mrWhiteOn;
+  undercoverCount = Math.min(undercoverCount, maxUndercovers());
+  renderSetup();
+}
+
+function pairKey(p){ return p[0] + "|" + p[1]; }
+
+function renderCategoryGrid(){
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = '';
+  Object.keys(CATEGORIES).forEach(key=>{
+    const cat = CATEGORIES[key];
+    const remaining = cat.pairs.filter(p=>!usedWordKeys.has(pairKey(p))).length;
+    const chip = document.createElement('div');
+    chip.className = 'cat-chip' + (selectedCategories.has(key)?' selected':'');
+    chip.addEventListener('click', ()=>toggleCategory(key));
+    chip.innerHTML = '<span class="emoji">'+cat.emoji+'</span><span class="label">'+cat.label+'</span><span class="count">'+remaining+'/'+cat.pairs.length+'</span>';
+    grid.appendChild(chip);
+  });
+}
+function toggleCategory(key){
+  if(selectedCategories.has(key)) selectedCategories.delete(key);
+  else selectedCategories.add(key);
+  renderSetup();
+}
+
+function renderSetup(){
+  document.getElementById('pl-count').textContent = playerCount;
+  document.getElementById('uc-count').textContent = undercoverCount;
+  document.getElementById('pl-minus').disabled = playerCount <= 3;
+  document.getElementById('pl-plus').disabled = playerCount >= 12;
+  document.getElementById('uc-minus').disabled = undercoverCount <= 1;
+  document.getElementById('uc-plus').disabled = undercoverCount >= maxUndercovers();
+  document.getElementById('mw-toggle').classList.toggle('on', mrWhiteOn);
+
+  renderNameInputs();
+  renderCategoryGrid();
+
+  const civils = playerCount - undercoverCount - (mrWhiteOn?1:0);
+  const warn = document.getElementById('setup-warn');
+  const startBtn = document.getElementById('start-btn');
+
+  let problem = null;
+  if(selectedCategories.size === 0) problem = "Y'a rien, y'a rien à la maison !";
+  else if(civils < 2) problem = "Bande de bâtards, on est que 2 !";
+
+  if(problem){
+    warn.style.display = 'block';
+    warn.textContent = problem;
+    startBtn.disabled = true;
+  } else {
+    warn.style.display = 'none';
+    startBtn.disabled = false;
+  }
+}
+
+/* ==================== GAME ==================== */
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+function pickPair(){
+  // Build the pool, deduplicated (All-in-one overlaps the other categories)
+  const seen = {};
+  let pool = [];
+  selectedCategories.forEach(function(k){
+    CATEGORIES[k].pairs.forEach(function(p){
+      const key = pairKey(p);
+      if(!seen[key]){ seen[key] = true; pool.push(p); }
+    });
+  });
+
+  let available = pool.filter(function(p){ return !usedWordKeys.has(pairKey(p)); });
+  if(available.length === 0){
+    pool.forEach(function(p){ usedWordKeys.delete(pairKey(p)); });
+    available = pool;
+  }
+  const chosen = available[Math.floor(Math.random()*available.length)];
+  usedWordKeys.add(pairKey(chosen));
+  saveHistory();
+  return chosen;
+}
+
+function startGame(){
+  const civilCount = playerCount - undercoverCount - (mrWhiteOn?1:0);
+  if(selectedCategories.size === 0 || civilCount < 2) return;
+
+  playerNames = playerNames.slice(0, playerCount).map(function(n,i){
+    return (n && String(n).trim()) ? String(n).trim() : ("Joueur "+(i+1));
+  });
+
+  const pair = pickPair();
+  if(Math.random() < 0.5){ civilWord = pair[0]; undercoverWord = pair[1]; }
+  else { civilWord = pair[1]; undercoverWord = pair[0]; }
+
+  const shuffled = shuffle(playerNames);
+  roles = {}; wordFor = {};
+  let idx = 0;
+  for(let i=0;i<undercoverCount;i++){
+    roles[shuffled[idx]] = 'undercover';
+    wordFor[shuffled[idx]] = undercoverWord;
+    idx++;
+  }
+  if(mrWhiteOn){
+    roles[shuffled[idx]] = 'mrwhite';
+    wordFor[shuffled[idx]] = '';
+    idx++;
+  }
+  for(; idx<shuffled.length; idx++){
+    roles[shuffled[idx]] = 'civil';
+    wordFor[shuffled[idx]] = civilWord;
+  }
+
+  alive = playerNames.slice();
+  roundNum = 1;
+  turnOrder = shuffle(playerNames);
+  currentIndex = 0;
+
+  const list = document.getElementById('order-list');
+  list.innerHTML = '';
+  turnOrder.forEach(function(n,i){
+    const d = document.createElement('div');
+    d.className = 'order-item';
+    d.innerHTML = '<span class="order-num">'+(i+1)+'</span><span class="order-name">'+n+'</span>';
+    list.appendChild(d);
+  });
+
+  showScreen('order-screen');
+}
+
+function beginDraw(){ showPassScreen(); }
+
+function showPassScreen(){
+  document.getElementById('pass-name').textContent = turnOrder[currentIndex];
+  revealed = false;
+  showScreen('pass-screen');
+}
+
+const MRWHITE_NO_WORD = "J'ai pas les mots, j'ai pas les mots, bah ftg alors !";
+
+function showWord(){
+  const name = turnOrder[currentIndex];
+  const wt = document.getElementById('word-text');
+  document.getElementById('reveal-name-label').textContent = name;
+
+  if(roles[name] === 'mrwhite'){
+    wt.textContent = MRWHITE_NO_WORD;
+    wt.classList.add('mrwhite');
+  } else {
+    wt.textContent = wordFor[name];
+    wt.classList.remove('mrwhite');
+  }
+  wt.style.display = 'none';
+  document.getElementById('word-hidden-text').style.display = 'block';
+  revealed = false;
+
+  const dots = document.getElementById('dots-row');
+  dots.innerHTML = '';
+  for(let i=0;i<playerCount;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < currentIndex ? ' done' : '');
+    dots.appendChild(d);
+  }
+  showScreen('reveal-screen');
+}
+
+function toggleWord(){
+  revealed = !revealed;
+  document.getElementById('word-text').style.display = revealed?'block':'none';
+  document.getElementById('word-hidden-text').style.display = revealed?'none':'block';
+}
+
+function nextPlayer(){
+  if(currentIndex < playerCount - 1){
+    currentIndex++;
+    showPassScreen();
+  } else {
+    goToDiscussion();
+  }
+}
+
+function renderAliveBar(containerId){
+  const bar = document.getElementById(containerId);
+  bar.innerHTML = '';
+  playerNames.forEach(function(n){
+    const pill = document.createElement('span');
+    pill.className = 'alive-pill' + (alive.indexOf(n)>=0 ? '' : ' dead');
+    pill.textContent = n;
+    bar.appendChild(pill);
+  });
+}
+
+/* ---------- Revoir son mot en cours de partie ---------- */
+
+let recheckReturnScreen = null;
+let recheckRevealed = false;
+
+function openRecheck(fromScreen){
+  recheckReturnScreen = fromScreen;
+  const list = document.getElementById('recheck-list');
+  list.innerHTML = '';
+  // Only players still in the game need to recall their word
+  alive.forEach(function(name){
+    const div = document.createElement('div');
+    div.className = 'vote-option';
+    div.addEventListener('click', function(){ showRecheckWord(name); });
+    div.innerHTML = '<span class="name">'+name+'</span><span class="check"></span>';
+    list.appendChild(div);
+  });
+  showScreen('recheck-pick');
+}
+
+function showRecheckWord(name){
+  const wt = document.getElementById('recheck-word');
+  document.getElementById('recheck-name-label').textContent = name;
+
+  if(roles[name] === 'mrwhite'){
+    wt.textContent = MRWHITE_NO_WORD;
+    wt.classList.add('mrwhite');
+  } else {
+    wt.textContent = wordFor[name];
+    wt.classList.remove('mrwhite');
+  }
+  wt.style.display = 'none';
+  document.getElementById('recheck-hidden').style.display = 'block';
+  recheckRevealed = false;
+  showScreen('recheck-show');
+}
+
+function toggleRecheckWord(){
+  recheckRevealed = !recheckRevealed;
+  document.getElementById('recheck-word').style.display = recheckRevealed ? 'block' : 'none';
+  document.getElementById('recheck-hidden').style.display = recheckRevealed ? 'none' : 'block';
+}
+
+function closeRecheck(){
+  showScreen(recheckReturnScreen || 'discuss-screen');
+}
+
+function cancelRecheck(){
+  showScreen(recheckReturnScreen || 'discuss-screen');
+}
+
+function goToDiscussion(){
+  document.getElementById('discuss-round-label').textContent = "Tour " + roundNum + " · discussion";
+  renderAliveBar('discuss-alive');
+  showScreen('discuss-screen');
+}
+
+function goToVote(){
+  selectedVote = null;
+  document.getElementById('vote-round-label').textContent = "Tour " + roundNum + " · vote";
+  const list = document.getElementById('vote-list');
+  list.innerHTML = '';
+  alive.forEach(function(name){
+    const div = document.createElement('div');
+    div.className = 'vote-option';
+    div.addEventListener('click', function(){ selectVote(name, div); });
+    div.innerHTML = '<span class="name">'+name+'</span><span class="check"></span>';
+    list.appendChild(div);
+  });
+  document.getElementById('vote-confirm-btn').disabled = true;
+  showScreen('vote-screen');
+}
+
+function selectVote(name, el){
+  selectedVote = name;
+  const opts = document.querySelectorAll('#vote-list .vote-option');
+  for(let i=0;i<opts.length;i++) opts[i].classList.remove('selected');
+  el.classList.add('selected');
+  document.getElementById('vote-confirm-btn').disabled = false;
+}
+
+function elimPunchline(name, role){
+  if(role === 'undercover'){
+    return "Hmm that's what i'm talking about, <b>" + name + "</b> était Undercover.";
+  }
+  if(role === 'mrwhite'){
+    return "<b>" + name + "</b> était Mr White. Accroche toi putain, c'est pas le moment de lâcher mon frr !";
+  }
+  // civil
+  if(roundNum === 1){
+    return "Bravo les frères ! <b>" + name + "</b> était Civil. Une élimination bien utile…";
+  }
+  return "<b>" + name + "</b> s'en va... et c'était un pur Civil. Un peu de concentration svp";
+}
+
+function confirmVote(){
+  if(!selectedVote) return;
+  const name = selectedVote;
+  alive = alive.filter(function(n){ return n !== name; });
+  lastEliminated = name;
+
+  const role = roles[name];
+  document.getElementById('elim-name').textContent = name;
+
+  const labels = { civil:'Civil', undercover:'Undercover', mrwhite:'Mr White' };
+  document.getElementById('elim-role').innerHTML =
+    '<span class="role-tag '+role+'">'+labels[role]+'</span>';
+
+  document.getElementById('elim-punch').innerHTML = elimPunchline(name, role);
+
+  const guessBox = document.getElementById('mrwhite-guess-box');
+  const contBox  = document.getElementById('elim-continue-box');
+
+  if(role === 'mrwhite'){
+    guessBox.style.display = 'block';
+    contBox.style.display = 'none';
+    document.getElementById('mrwhite-input').value = '';
+  } else {
+    guessBox.style.display = 'none';
+    contBox.style.display = 'block';
+  }
+  showScreen('elim-screen');
+}
+
+function normalise(s){
+  return String(s||'').toLowerCase().trim()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]/g,'');
+}
+
+function submitMrWhiteGuess(){
+  const guess = document.getElementById('mrwhite-input').value;
+  if(normalise(guess) === normalise(civilWord)){
+    endGame('mrwhite', lastEliminated);
+  } else {
+    document.getElementById('mrwhite-guess-box').style.display = 'none';
+    document.getElementById('elim-continue-box').style.display = 'block';
+    document.getElementById('elim-punch').innerHTML =
+      '<div style="color:var(--alert); font-weight:700; font-size:1.05rem;">Ehhhh, j\'ai rateeer</div>';
+  }
+}
+
+function afterElimination(){
+  let impostersAlive = 0, civilsAlive = 0;
+  alive.forEach(function(n){
+    if(roles[n]==='civil') civilsAlive++;
+    else impostersAlive++;
+  });
+
+  if(impostersAlive === 0){
+    endGame('civil');
+  } else if(impostersAlive >= civilsAlive){
+    endGame('imposter');
+  } else {
+    roundNum++;
+    goToDiscussion();
+  }
+}
+
+function endGame(winner, mrWhiteWinner){
+  const banner = document.getElementById('result-banner');
+  const title  = document.getElementById('result-title');
+  const sub    = document.getElementById('result-sub');
+
+  const civils      = playerNames.filter(function(n){ return roles[n]==='civil'; });
+  const undercovers = playerNames.filter(function(n){ return roles[n]==='undercover'; });
+  const mrwhite     = playerNames.filter(function(n){ return roles[n]==='mrwhite'; })[0];
+
+  playerNames.forEach(function(n){ if(!(n in scores)) scores[n]=0; });
+
+  if(winner === 'mrwhite'){
+    banner.className = 'result-banner mrwhite';
+    title.textContent = "J'suis le meilleur, c'est pas discutable, y'a pas à parler";
+    sub.textContent = mrWhiteWinner + " a deviné « " + civilWord + " » pile poil. +3 points.";
+    scores[mrWhiteWinner] += 3;
+  } else if(winner === 'civil'){
+    banner.className = 'result-banner civil';
+    title.textContent = "Bien joué les civils, votez aussi bien en 2027 svp !";
+    sub.textContent = "Tous les imposteurs sont out. Mot civil : « " + civilWord + " ». +1 point par civil.";
+    civils.forEach(function(n){ scores[n] += 1; });
+  } else {
+    banner.className = 'result-banner imposter';
+    title.textContent = "Les Imposteurs gagnent…";
+    sub.textContent = "Le mensonge, la manipulation c'est ton arme FA-VO-RI-TE. Mot civil : « " + civilWord + " » · mot undercover : « " + undercoverWord + " ». +2 points par imposteur survivant.";
+    undercovers.forEach(function(n){ if(alive.indexOf(n)>=0) scores[n] += 2; });
+    if(mrwhite && alive.indexOf(mrwhite)>=0) scores[mrwhite] += 2;
+  }
+  saveScores();
+
+  const labels = { civil:'Civil', undercover:'Undercover', mrwhite:'Mr White' };
+  document.getElementById('reveal-all').innerHTML = playerNames.map(function(n){
+    const r = roles[n];
+    const w = (r==='mrwhite') ? '(pas de mot)' : wordFor[n];
+    const out = alive.indexOf(n)>=0 ? '' : ' <span style="opacity:.45;">(éliminé)</span>';
+    return '<div class="reveal-line"><span>'+n+' — '+w+out+'</span><span class="tag '+r+'">'+labels[r]+'</span></div>';
+  }).join('');
+
+  showScreen('result-screen');
+}
+
+/* ==================== SCOREBOARD ==================== */
+
+function goToScoreboard(){
+  const names = Object.keys(scores);
+  const list = document.getElementById('score-list');
+  if(names.length === 0){
+    list.innerHTML = '<p style="text-align:center; opacity:.6;">Aucune manche jouée pour l\'instant.</p>';
+  } else {
+    const ranked = names.slice().sort(function(a,b){ return (scores[b]||0)-(scores[a]||0); });
+    let top = 0;
+    names.forEach(function(n){ if((scores[n]||0) > top) top = scores[n]||0; });
+    list.innerHTML = ranked.map(function(n){
+      const pts = scores[n]||0;
+      const leader = (pts===top && pts>0);
+      return '<div class="score-row '+(leader?'leader':'')+'"><span class="name">'+(leader?'👑 ':'')+n+'</span><span class="pts">'+pts+'</span></div>';
+    }).join('');
+  }
+  showScreen('scoreboard-screen');
+}
+
+function backToSetup(){
+  renderSetup();
+  showScreen('setup');
+}
+
+async function resetAll(){
+  usedWordKeys = new Set();
+  scores = {};
+  await saveHistory();
+  await saveScores();
+  backToSetup();
+}
+
+/* ==================== INIT ==================== */
+
+(async function init(){
+  await loadPersisted();
+  renderSetup();
+})();
+</script>
+
+</body>
+</html>
